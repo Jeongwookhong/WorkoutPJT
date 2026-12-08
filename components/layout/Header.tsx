@@ -4,6 +4,8 @@ import Link from 'next/link'
 const navItems = [
   { href: '/', label: '홈' },
   { href: '/#about', label: '소개' },
+  { href: '/sign-in', label: '로그인' },
+  { href: '/sign-up', label: '회원가입' },
 ]
 
 export function Header() {
@@ -17,12 +19,12 @@ export function Header() {
           Workout<span className="text-accent">PJT</span>
         </Link>
         <nav aria-label="주요 메뉴">
-          <ul className="flex items-center gap-1 text-sm font-medium">
+          <ul className="flex items-center text-sm sm:gap-1 font-medium">
             {navItems.map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}
-                  className="block rounded-lg px-3 py-2.5 text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+                  className="block rounded-lg px-2 sm:px-3 py-2.5 text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {label}
                 </Link>

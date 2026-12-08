@@ -1,2 +1,24 @@
 // 앱 전용 타입 정의
-export {}
+
+import type { VideoFormValues } from '@/lib/videos'
+
+// 로그인 / 회원가입 폼의 Server Action 결과
+export type AuthFormState = {
+  error?: string
+  message?: string
+  // 실패해도 이메일을 다시 입력하지 않도록 돌려준다
+  email?: string
+}
+
+// 영상 등록 폼의 Server Action 결과
+export type VideoFormState = {
+  // 제출할 때마다 바뀌는 값. 폼을 다시 그려 드롭다운까지 입력값을 복원한다
+  submissionId?: string
+  error?: string
+  success?: boolean
+  // 실패했을 때 입력값을 다시 채우기 위해 돌려준다
+  values?: VideoFormValues
+}
+
+// 목록의 상태 변경 / 삭제 결과
+export type ActionResult = { error?: string }

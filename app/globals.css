@@ -9,6 +9,7 @@
   --border: #e6e7ea;
   --header: #e4e5e8;
   --accent: #1f6f4a;
+  --danger: #b42318;
 }
 
 @theme inline {
@@ -19,6 +20,7 @@
   --color-border: var(--border);
   --color-header: var(--header);
   --color-accent: var(--accent);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -32,6 +34,7 @@
     --border: #26282c;
     --header: #2a2c30;
     --accent: #5ccb95;
+    --danger: #ff8f85;
   }
 }
 

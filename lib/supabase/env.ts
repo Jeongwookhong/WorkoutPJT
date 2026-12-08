@@ -7,7 +7,7 @@ export const hasSupabaseEnv = Boolean(url && anonKey)
 export function getSupabaseEnv() {
   if (!url || !anonKey) {
     throw new Error(
-      'Supabase 환경 변수가 없습니다. .env.local에 NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_ANON_KEY를 설정하세요.',
+      'Supabase 환경 변수가 없습니다. .env에 NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_ANON_KEY를 설정하세요.',
     )
   }
   return { url, anonKey }
