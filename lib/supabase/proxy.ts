@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getSupabaseEnv, hasSupabaseEnv } from '@/lib/supabase/env'
 import type { Database } from '@/types/database.types'
 
-const PROTECTED_PATH = '/dashboard'
+const PROTECTED_PATH = '/videos'
 const AUTH_PATHS = ['/sign-in', '/sign-up']
 
 // 로그인 상태에 맞지 않는 페이지라면 이동할 경로를 반환한다
@@ -16,7 +16,7 @@ function getRedirectPath(request: NextRequest, isSignedIn: boolean) {
     pathname === PROTECTED_PATH || pathname.startsWith(`${PROTECTED_PATH}/`)
 
   if (isProtected && !isSignedIn) return '/sign-in'
-  if (AUTH_PATHS.includes(pathname) && isSignedIn) return '/dashboard'
+  if (AUTH_PATHS.includes(pathname) && isSignedIn) return '/videos'
   return null
 }
 

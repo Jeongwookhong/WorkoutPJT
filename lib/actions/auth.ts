@@ -31,7 +31,7 @@ export async function signIn(
     return { error: getAuthErrorMessage(error.code), email }
   }
 
-  redirect('/dashboard')
+  redirect('/videos')
 }
 
 export async function signUp(
@@ -51,7 +51,7 @@ export async function signUp(
 
   // 이메일 인증이 꺼져 있으면 가입과 동시에 로그인된다
   if (data.session) {
-    redirect('/dashboard')
+    redirect('/videos')
   }
 
   // 가입 여부가 노출되지 않도록 이미 가입된 이메일에도 같은 문구를 보여준다

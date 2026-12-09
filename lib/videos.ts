@@ -2,7 +2,6 @@ import type { Database } from '@/types/database.types'
 
 type Enums = Database['public']['Enums']
 export type VideoPlatform = Enums['video_platform']
-export type TargetGroup = Enums['target_group']
 export type VideoStatus = Enums['video_status']
 export type WorkoutVideo = Database['public']['Tables']['workout_videos']['Row']
 
@@ -13,13 +12,26 @@ export const PLATFORM_LABELS: Record<VideoPlatform, string> = {
   instagram: 'Instagram',
 }
 
-export const TARGET_GROUP_LABELS: Record<TargetGroup, string> = {
-  chest: '가슴',
-  leg: '하체',
-  abs: '복근',
-  arms: '팔',
-  shoulder: '어깨',
-  back: '등',
+// 모든 사용자에게 기본으로 있는 유형. 사용자가 추가한 유형은 video_categories 테이블에 있다
+export const DEFAULT_CATEGORIES = ['가슴', '하체', '복근', '팔', '어깨', '등']
+
+// DB의 video_categories_name_length, workout_videos_category_length 제약과 같은 값
+export const CATEGORY_MAX_LENGTH = 20
+
+// 기본 유형 뒤에 사용자가 추가한 유형을 붙인다 (중복 제거)
+export function mergeCategories(custom: string[]) {
+  return [...new Set([...DEFAULT_CATEGORIES, ...custom])]
+}
+
+// 입력한 유형 이름을 저장 형식으로 맞춘다 (앞뒤 공백 제거, 연속 공백은 하나로)
+export function normalizeCategoryName(value: unknown) {
+  return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : ''
+}
+
+// 주소의 ?category= 값. 없거나 형식이 맞지 않으면 전체 보기(null)
+export function parseCategoryFilter(value: string | string[] | undefined) {
+  const name = normalizeCategoryName(Array.isArray(value) ? value[0] : value)
+  return name && name.length <= CATEGORY_MAX_LENGTH ? name : null
 }
 
 export const STATUS_LABELS: Record<VideoStatus, string> = {
@@ -54,7 +66,7 @@ export function isOneOf<T extends string>(
 
 // 등록 폼의 입력값. 실패했을 때 폼을 다시 채우는 데도 쓴다
 export type VideoFormValues = Record<
-  'workoutDate' | 'url' | 'platform' | 'targetGroup' | 'title' | 'memo',
+  'workoutDate' | 'url' | 'platform' | 'category' | 'title' | 'memo',
   string
 >
 
@@ -68,7 +80,7 @@ export function readVideoFormValues(formData: FormData): VideoFormValues {
     workoutDate: text('workoutDate'),
     url: text('url'),
     platform: text('platform'),
-    targetGroup: text('targetGroup'),
+    category: normalizeCategoryName(formData.get('category')),
     title: text('title'),
     memo: text('memo'),
   }

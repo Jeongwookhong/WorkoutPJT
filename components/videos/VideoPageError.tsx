@@ -4,10 +4,10 @@ import { useEffect } from 'react'
 
 type Props = { error: unknown; retry: () => void }
 
-// 대시보드에서 예상하지 못한 오류가 나면 페이지 대신 보여준다
-export function DashboardError({ error, retry }: Props) {
+// 영상 페이지에서 예상하지 못한 오류가 나면 페이지 대신 보여준다
+export function VideoPageError({ error, retry }: Props) {
   useEffect(() => {
-    console.error('대시보드 오류:', error)
+    console.error('영상 페이지 오류:', error)
   }, [error])
 
   return (

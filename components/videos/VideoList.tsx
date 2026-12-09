@@ -1,19 +1,24 @@
 import { DeleteVideoButton } from '@/components/videos/DeleteVideoButton'
+import { VideoPlayer } from '@/components/videos/VideoPlayer'
 import { VideoStatusSelect } from '@/components/videos/VideoStatusSelect'
 import {
   formatWorkoutDate,
   PLATFORM_LABELS,
-  TARGET_GROUP_LABELS,
   type WorkoutVideo,
 } from '@/lib/videos'
+import { getVideoEmbed } from '@/lib/embed'
 
-type Props = { videos: WorkoutVideo[]; currentYear: number }
+type Props = {
+  videos: WorkoutVideo[]
+  currentYear: number
+  emptyMessage: string
+}
 
-export function VideoList({ videos, currentYear }: Props) {
+export function VideoList({ videos, currentYear, emptyMessage }: Props) {
   if (videos.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-foreground/20 p-8 text-center text-muted">
-        아직 등록한 영상이 없습니다. 위에서 첫 영상을 등록해보세요.
+        {emptyMessage}
       </p>
     )
   }
@@ -22,6 +27,7 @@ export function VideoList({ videos, currentYear }: Props) {
     <ul className="divide-y divide-foreground/10 rounded-2xl border border-foreground/10">
       {videos.map((video) => {
         const label = video.title || video.url
+        const embed = getVideoEmbed(video.url, video.platform)
         return (
           <li
             key={video.id}
@@ -36,7 +42,7 @@ export function VideoList({ videos, currentYear }: Props) {
                   {PLATFORM_LABELS[video.platform]}
                 </span>
                 <span className="rounded-full bg-accent/10 px-2 py-0.5 text-accent">
-                  {TARGET_GROUP_LABELS[video.target_group]}
+                  {video.category}
                 </span>
               </div>
               <a
@@ -47,6 +53,7 @@ export function VideoList({ videos, currentYear }: Props) {
               >
                 {label}
               </a>
+              {embed && <VideoPlayer embed={embed} label={label} />}
               {video.memo && (
                 <p className="mt-1 text-sm break-words whitespace-pre-line text-muted">
                   {video.memo}

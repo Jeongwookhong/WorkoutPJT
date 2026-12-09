@@ -22,3 +22,6 @@ export type VideoFormState = {
 
 // 목록의 상태 변경 / 삭제 결과
 export type ActionResult = { error?: string }
+
+// 유형 추가 결과. 성공하면 저장된(정리된) 이름을 돌려준다
+export type CategoryActionResult = { name?: string; error?: string }

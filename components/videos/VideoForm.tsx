@@ -1,13 +1,14 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState, useEffect, useRef } from 'react'
 import { fieldClass } from '@/components/ui/styles'
+import { CategoryField } from '@/components/videos/CategoryField'
 import { createVideo } from '@/lib/actions/videos'
 import { NETWORK_ERROR_MESSAGE } from '@/lib/network-error'
 import {
   PLATFORM_LABELS,
   readVideoFormValues,
-  TARGET_GROUP_LABELS,
   VIDEO_LIMITS,
   type VideoFormValues,
 } from '@/lib/videos'
@@ -36,7 +37,7 @@ async function submitVideo(
   }
 }
 
-export function VideoForm() {
+export function VideoForm({ categories }: { categories: string[] }) {
   const [state, formAction, isPending] = useActionState(submitVideo, {})
   const dateRef = useRef<HTMLInputElement>(null)
   const values: Partial<VideoFormValues> = state.values ?? {}
@@ -85,24 +86,7 @@ export function VideoForm() {
             ))}
           </select>
         </label>
-        <label className="block text-sm font-medium">
-          운동 부위
-          <select
-            name="targetGroup"
-            required
-            defaultValue={values.targetGroup ?? ''}
-            className={fieldClass}
-          >
-            <option value="" disabled>
-              선택
-            </option>
-            {Object.entries(TARGET_GROUP_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <CategoryField categories={categories} defaultValue={values.category} />
       </div>
       <label className="block text-sm font-medium">
         영상 링크
@@ -143,7 +127,13 @@ export function VideoForm() {
       )}
       {state.success && !isPending && (
         <p role="status" className="text-sm text-accent">
-          영상을 등록했습니다.
+          영상을 등록했습니다.{' '}
+          <Link
+            href="/videos"
+            className="font-medium underline underline-offset-4"
+          >
+            영상보기
+          </Link>
         </p>
       )}
       <button

@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
+      return NextResponse.redirect(new URL('/videos', request.url))
     }
     console.error('OAuth 코드 교환 실패:', error.message)
   }

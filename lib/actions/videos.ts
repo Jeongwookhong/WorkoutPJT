@@ -3,19 +3,26 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { refresh } from 'next/cache'
 import { getCurrentUser } from '@/lib/queries/auth'
+import { categoryExists } from '@/lib/queries/videos'
 import { createClient } from '@/lib/supabase/server'
 import {
+  CATEGORY_MAX_LENGTH,
+  DEFAULT_CATEGORIES,
   isOneOf,
   isValidDateString,
   PLATFORM_LABELS,
   readVideoFormValues,
+  normalizeCategoryName,
   STATUS_LABELS,
-  TARGET_GROUP_LABELS,
   urlMatchesPlatform,
   VIDEO_LIMITS,
   type VideoFormValues,
 } from '@/lib/videos'
-import type { ActionResult, VideoFormState } from '@/types'
+import type {
+  ActionResult,
+  CategoryActionResult,
+  VideoFormState,
+} from '@/types'
 
 const SIGNED_OUT_MESSAGE = '로그인이 만료되었습니다. 다시 로그인해주세요.'
 
@@ -40,14 +47,15 @@ function getVideoErrorMessage(error: PostgrestError, fallback: string) {
 function validateVideo(values: VideoFormValues) {
   const invalid = (error: string) => ({ ok: false as const, error })
 
-  const { workoutDate, url, platform, targetGroup, title, memo } = values
+  const { workoutDate, url, platform, category, title, memo } = values
 
   if (!isValidDateString(workoutDate))
     return invalid('올바른 날짜를 선택해주세요.')
   if (!isOneOf(platform, PLATFORM_LABELS))
     return invalid('플랫폼을 선택해주세요.')
-  if (!isOneOf(targetGroup, TARGET_GROUP_LABELS))
-    return invalid('운동 부위를 선택해주세요.')
+  if (!category) return invalid('유형을 선택해주세요.')
+  if (category.length > CATEGORY_MAX_LENGTH)
+    return invalid(`유형은 ${CATEGORY_MAX_LENGTH}자 이하로 입력해주세요.`)
   if (!url) return invalid('영상 링크를 입력해주세요.')
   if (url.length > VIDEO_LIMITS.url) return invalid('영상 링크가 너무 깁니다.')
   if (!urlMatchesPlatform(url, platform))
@@ -63,7 +71,7 @@ function validateVideo(values: VideoFormValues) {
       workout_date: workoutDate,
       url,
       platform,
-      target_group: targetGroup,
+      category,
       title: title || null,
       memo: memo || null,
     },
@@ -94,6 +102,12 @@ export async function createVideo(
 
   const supabase = await getSignedInClient()
   if (!supabase) return fail(SIGNED_OUT_MESSAGE)
+
+  // 목록에 없는 유형이 저장되지 않도록 기본 유형이나 내가 추가한 유형인지 확인한다
+  const exists = await categoryExists(supabase, result.row.category)
+  if (exists === null)
+    return fail('유형 목록을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.')
+  if (!exists) return fail('유형을 다시 선택해주세요.')
 
   // user_id는 DB 기본값(auth.uid())으로 채워지고, RLS가 본인 것만 허용한다
   const { error } = await supabase.from('workout_videos').insert(result.row)
@@ -149,4 +163,30 @@ export async function deleteVideo(id: string) {
   return changeOwnVideo(id, '영상을 삭제하지 못했습니다.', (supabase) =>
     supabase.from('workout_videos').delete().eq('id', id).select('id'),
   )
+}
+
+// 영상추가 폼의 유형 드롭다운에 새 유형을 추가한다
+export async function addCategory(
+  value: string,
+): Promise<CategoryActionResult> {
+  const name = normalizeCategoryName(value)
+  if (!name) return { error: '유형 이름을 입력해주세요.' }
+  if (name.length > CATEGORY_MAX_LENGTH)
+    return { error: `유형은 ${CATEGORY_MAX_LENGTH}자 이하로 입력해주세요.` }
+
+  const supabase = await getSignedInClient()
+  if (!supabase) return { error: SIGNED_OUT_MESSAGE }
+
+  // 기본 유형과 같은 이름이면 저장하지 않고 그 유형을 선택하게 한다
+  if (DEFAULT_CATEGORIES.includes(name)) return { name }
+
+  const { error } = await supabase.from('video_categories').insert({ name })
+  // 23505: 이미 추가한 유형 (unique 위반). 그대로 선택하면 되므로 성공으로 처리한다
+  if (error && error.code !== '23505') {
+    console.error('유형 추가 실패:', error.code, error.message)
+    return { error: getVideoErrorMessage(error, '유형을 추가하지 못했습니다.') }
+  }
+
+  refresh()
+  return { name }
 }

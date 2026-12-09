@@ -1,9 +1,8 @@
 export function Hero() {
   return (
     <section
-      id="about"
       aria-labelledby="hero-title"
-      className="flex flex-1 scroll-mt-16 flex-col items-center justify-center px-5 py-20 text-center sm:px-8"
+      className="flex flex-1 flex-col items-center justify-center px-5 py-20 text-center sm:px-8"
     >
       <h1
         id="hero-title"

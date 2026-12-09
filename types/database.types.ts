@@ -4,6 +4,27 @@
 export type Database = {
   public: {
     Tables: {
+      video_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       workout_videos: {
         Row: {
           created_at: string
@@ -11,7 +32,7 @@ export type Database = {
           memo: string | null
           platform: Database['public']['Enums']['video_platform']
           status: Database['public']['Enums']['video_status']
-          target_group: Database['public']['Enums']['target_group']
+          category: string
           title: string | null
           updated_at: string
           url: string
@@ -24,7 +45,7 @@ export type Database = {
           memo?: string | null
           platform: Database['public']['Enums']['video_platform']
           status?: Database['public']['Enums']['video_status']
-          target_group: Database['public']['Enums']['target_group']
+          category: string
           title?: string | null
           updated_at?: string
           url: string
@@ -37,7 +58,7 @@ export type Database = {
           memo?: string | null
           platform?: Database['public']['Enums']['video_platform']
           status?: Database['public']['Enums']['video_status']
-          target_group?: Database['public']['Enums']['target_group']
+          category?: string
           title?: string | null
           updated_at?: string
           url?: string
@@ -50,7 +71,6 @@ export type Database = {
     Views: { [_ in never]: never }
     Functions: { [_ in never]: never }
     Enums: {
-      target_group: 'chest' | 'leg' | 'abs' | 'arms' | 'shoulder' | 'back'
       video_platform: 'youtube' | 'facebook' | 'instagram'
       video_status: 'to_watch' | 'in_progress' | 'done'
     }
