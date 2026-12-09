@@ -12,6 +12,7 @@ const navItems: NavItem[] = [
   { href: '/sign-in', label: '로그인', guestOnly: true },
   { href: '/videos/new', label: '영상추가' },
   { href: '/videos', label: '영상보기' },
+  { href: '/routine', label: '루틴' },
 ]
 
 function NavList({ isSignedIn }: { isSignedIn: boolean }) {

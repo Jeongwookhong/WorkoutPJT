@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + Supabase 프로젝트. 메인 페이지와 이메일/비밀번호 및 Google 로그인, 회원가입, 영상추가(`/videos/new`), 영상보기(`/videos`) 페이지가 있다. 영상추가에서 운동 영상을 등록하고, 영상보기에서 유형별 조회(`?category=`), 앱 안 재생, 상태 변경, 삭제를 한다. DB 테이블은 `workout_videos`, `video_categories`이며 마이그레이션은 `supabase/migrations/`에 있다. 선택지(플랫폼, 상태)의 화면 이름, 기본 유형(`DEFAULT_CATEGORIES`), 링크 검증 규칙은 `lib/videos.ts`에 있고, DB의 enum과 check 제약과 맞춰야 한다. 유형은 기본 유형(코드)과 사용자가 추가한 유형(`video_categories`)을 합친 것이며, `workout_videos.category`에는 유형 이름을 그대로 저장한다. 앱 안 재생 주소는 `lib/embed.ts`가 저장된 링크로 만든다.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + Supabase 프로젝트. 메인 페이지와 이메일/비밀번호 및 Google 로그인, 회원가입, 영상추가(`/videos/new`), 영상보기(`/videos`) 페이지가 있다. 영상추가에서 운동 영상을 등록하고, 영상보기에서 유형별 조회(`?category=`), 앱 안 재생, 상태 변경, 삭제를 한다. DB 테이블은 `workout_videos`, `video_categories`이며 마이그레이션은 `supabase/migrations/`에 있다. 선택지(플랫폼, 상태)의 화면 이름, 기본 유형(`DEFAULT_CATEGORIES`), 링크 검증 규칙은 `lib/videos.ts`에 있고, DB의 enum과 check 제약과 맞춰야 한다. 유형은 기본 유형(코드)과 사용자가 추가한 유형(`video_categories`)을 합친 것이며, `workout_videos.category`에는 유형 이름을 그대로 저장한다. 앱 안 재생 주소는 `lib/embed.ts`가 저장된 링크로 만든다. 루틴(`/routine`)은 고른 유형의 영상을 `lib/actions/routine.ts`에서 조회해 `lib/claude/routine.ts`가 Claude API(structured output)로 순서를 짜고, 응답의 영상 id를 실제 영상과 다시 맞춘다. Claude 호출은 서버에서만 하고 키는 `ANTHROPIC_API_KEY`(서버 전용)다.
 
 상위 폴더의 `../CLAUDE.md`에 여러 프로젝트의 공통 규칙이 있지만 이 Git 저장소 밖에 있다.
 
@@ -29,7 +29,7 @@ npx supabase gen types typescript --local > types/database.types.ts
 - 컴포넌트에서 클라이언트를 직접 만들지 않는다. 브라우저는 `lib/supabase/client.ts`, 서버 컴포넌트와 Server Action은 `lib/supabase/server.ts`의 `createClient()`(async)를 쓴다.
 - 환경 변수는 `lib/supabase/env.ts`를 통해서만 읽는다. `NEXT_PUBLIC_` 값은 빌드 시 치환되므로 `process.env[key]` 같은 동적 접근은 브라우저에서 동작하지 않는다.
 - 세션 갱신: `proxy.ts` → `lib/supabase/proxy.ts`의 `updateSession()`. 서버 컴포넌트는 쿠키를 쓸 수 없어 `server.ts`의 `setAll` 실패를 무시하고, 갱신은 proxy가 전담한다. `getClaims()` 호출과 `setAll`의 캐시 방지 헤더 복사를 제거하지 않는다.
-- proxy는 로그인하지 않은 사용자의 `/videos`(하위 경로 포함) 접근을 `/sign-in`으로, 로그인한 사용자의 `/sign-in`, `/sign-up` 접근을 `/videos`로 보낸다(GET/HEAD만). **proxy만 믿지 말고** 보호할 페이지와 Server Action에서 `lib/queries/auth.ts`의 `getCurrentUser()`로 다시 확인하고, 데이터는 RLS로 보호한다.
+- proxy는 로그인하지 않은 사용자의 `/videos`, `/routine`(하위 경로 포함) 접근을 `/sign-in`으로, 로그인한 사용자의 `/sign-in`, `/sign-up` 접근을 `/videos`로 보낸다(GET/HEAD만). **proxy만 믿지 말고** 보호할 페이지와 Server Action에서 `lib/queries/auth.ts`의 `getCurrentUser()`로 다시 확인하고, 데이터는 RLS로 보호한다.
 - Google 로그인은 `signInWithGoogle` Server Action → Google → `app/auth/callback/route.ts`(code를 세션으로 교환) → `/videos` 순서로 진행된다. 실패하면 `/sign-in?error=oauth`로 보낸다. 배포 주소가 바뀌면 Supabase의 Redirect URLs에 `<주소>/auth/callback`을 추가해야 한다.
 - 환경 변수가 없으면 개발 모드에서는 세션 갱신을 건너뛰고, 프로덕션에서는 오류가 난다.
 - `types/database.types.ts`는 CLI 로그인 전이라 생성 형식에 맞춰 임시로 작성한 타입이다. 스키마를 바꾸면 `npx supabase gen types typescript --project-id qmgvrggpvvfwuzlpuncq > types/database.types.ts`로 재생성한다(로그인 필요).

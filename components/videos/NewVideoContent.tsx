@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation'
 import { AccountBar } from '@/components/videos/AccountBar'
 import { VideoForm } from '@/components/videos/VideoForm'
-import { getNewVideoPageData } from '@/lib/queries/videos'
+import { getCategoryPageData } from '@/lib/queries/videos'
 import { DEFAULT_CATEGORIES } from '@/lib/videos'
 
 export async function NewVideoContent() {
   // proxy가 먼저 막지만, proxy를 거치지 않는 경우에도 안전하도록 다시 확인한다
-  const result = await getNewVideoPageData()
+  const result = await getCategoryPageData()
   if (result.status === 'signed-out') {
     redirect('/sign-in')
   }

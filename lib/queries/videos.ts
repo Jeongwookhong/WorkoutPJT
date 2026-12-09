@@ -1,5 +1,6 @@
 import { getCurrentUser } from '@/lib/queries/auth'
 import { createClient } from '@/lib/supabase/server'
+import { ROUTINE_CANDIDATE_LIMIT } from '@/lib/routine'
 import { mergeCategories } from '@/lib/videos'
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>
@@ -28,8 +29,8 @@ function fetchVideos(
     .range(0, limit - 1)
 }
 
-// 기본 유형 + 사용자가 추가한 유형 (RLS가 다른 사용자의 행을 걸러준다)
-async function fetchCategories(supabase: SupabaseServerClient) {
+// 기본 유형 + 사용자가 추가한 유형 (RLS가 다른 사용자의 행을 걸러준다). 실패하면 null
+export async function fetchCategories(supabase: SupabaseServerClient) {
   const { data, error } = await supabase
     .from('video_categories')
     .select('name')
@@ -80,13 +81,13 @@ export async function getMyVideos(
   }
 }
 
-type NewVideoPageResult =
+type CategoryPageResult =
   | { status: 'signed-out' }
   | { status: 'ok'; email: string; categories: string[] | null }
 
-// 영상추가 페이지에 필요한 로그인 사용자와 유형 목록
-// 유형을 못 불러와도 기본 유형으로 등록할 수 있도록 categories만 null로 돌려준다
-export async function getNewVideoPageData(): Promise<NewVideoPageResult> {
+// 영상추가, 루틴 페이지에 필요한 로그인 사용자와 유형 목록
+// 유형을 못 불러와도 기본 유형으로 쓸 수 있도록 categories만 null로 돌려준다
+export async function getCategoryPageData(): Promise<CategoryPageResult> {
   const supabase = await createClient()
   const user = await getCurrentUser(supabase)
   if (!user) {
@@ -107,4 +108,23 @@ export async function categoryExists(
   const categories = await fetchCategories(supabase)
   if (!categories) return null
   return categories.includes(name)
+}
+
+// 루틴 후보: 고른 유형의 내 영상 (최근 저장한 순서로 최대 ROUTINE_CANDIDATE_LIMIT개)
+export async function getRoutineCandidates(
+  supabase: SupabaseServerClient,
+  categories: string[],
+) {
+  const { data, error } = await supabase
+    .from('workout_videos')
+    .select('*')
+    .in('category', categories)
+    .order('workout_date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(ROUTINE_CANDIDATE_LIMIT)
+  if (error) {
+    console.error('루틴 후보 조회 실패:', error.code, error.message)
+    return null
+  }
+  return data
 }
