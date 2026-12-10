@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useActionState, useEffect, useRef } from 'react'
 import { fieldClass } from '@/components/ui/styles'
 import { CategoryField } from '@/components/videos/CategoryField'
+import { VideoUrlField } from '@/components/videos/VideoUrlField'
 import { createVideo } from '@/lib/actions/videos'
 import { NETWORK_ERROR_MESSAGE } from '@/lib/network-error'
 import {
@@ -88,18 +89,7 @@ export function VideoForm({ categories }: { categories: string[] }) {
         </label>
         <CategoryField categories={categories} defaultValue={values.category} />
       </div>
-      <label className="block text-sm font-medium">
-        영상 링크
-        <input
-          type="url"
-          name="url"
-          required
-          maxLength={VIDEO_LIMITS.url}
-          placeholder="https://www.youtube.com/watch?v=..."
-          defaultValue={values.url}
-          className={fieldClass}
-        />
-      </label>
+      <VideoUrlField defaultValue={values.url} />
       <label className="block text-sm font-medium">
         제목 <span className="font-normal text-muted">(선택)</span>
         <input

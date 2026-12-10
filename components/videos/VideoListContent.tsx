@@ -45,6 +45,11 @@ export async function VideoListContent({ limit, category }: Props) {
             />
           )}
         </div>
+        {result.status === 'ok' && result.categoriesFailed && (
+          <p role="alert" className="mb-4 text-sm text-danger">
+            추가한 유형을 불러오지 못해 필터에는 기본 유형만 보여줍니다.
+          </p>
+        )}
         {result.status === 'error' ? (
           <p role="alert" className="text-danger">
             {result.message}

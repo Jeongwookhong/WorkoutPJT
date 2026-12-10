@@ -3,7 +3,11 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { refresh } from 'next/cache'
 import { getCurrentUser } from '@/lib/queries/auth'
-import { categoryExists } from '@/lib/queries/videos'
+import {
+  categoryExists,
+  findMyVideoByUrl,
+  type SavedVideoMatch,
+} from '@/lib/queries/videos'
 import { createClient } from '@/lib/supabase/server'
 import {
   CATEGORY_MAX_LENGTH,
@@ -103,6 +107,12 @@ export async function createVideo(
   const supabase = await getSignedInClient()
   if (!supabase) return fail(SIGNED_OUT_MESSAGE)
 
+  // 같은 영상을 두 번 저장하지 않도록 막는다 (화면의 팝업을 무시하고 제출한 경우 대비)
+  const saved = await findMyVideoByUrl(supabase, result.row.url)
+  if (saved === 'error')
+    return fail('저장된 영상을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.')
+  if (saved) return fail('이미 저장된 영상입니다.')
+
   // 목록에 없는 유형이 저장되지 않도록 기본 유형이나 내가 추가한 유형인지 확인한다
   const exists = await categoryExists(supabase, result.row.category)
   if (exists === null)
@@ -189,4 +199,18 @@ export async function addCategory(
 
   refresh()
   return { name }
+}
+
+// 영상추가 폼에서 링크를 입력하면 이미 저장한 영상인지 확인한다
+export async function checkSavedVideo(
+  url: string,
+): Promise<{ video?: SavedVideoMatch; error?: string }> {
+  if (typeof url !== 'string' || url.length > VIDEO_LIMITS.url) return {}
+
+  const supabase = await getSignedInClient()
+  if (!supabase) return { error: SIGNED_OUT_MESSAGE }
+
+  const saved = await findMyVideoByUrl(supabase, url)
+  if (saved === 'error') return { error: '저장된 영상을 확인하지 못했습니다.' }
+  return saved ? { video: saved } : {}
 }

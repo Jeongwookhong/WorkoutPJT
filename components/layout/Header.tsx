@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { getCurrentUser } from '@/lib/queries/auth'
+import { hasSupabaseEnv } from '@/lib/supabase/env'
 
 type NavItem = { href: string; label: string; guestOnly?: boolean }
 
@@ -34,7 +35,9 @@ function NavList({ isSignedIn }: { isSignedIn: boolean }) {
 }
 
 // 로그인 여부는 쿠키를 읽어야 알 수 있으므로 Suspense 안에서 확인한다
+// Supabase 설정이 없으면(로컬에서 .env 없이 실행) 확인할 수 없으므로 비로그인 메뉴를 보여준다
 async function AuthAwareNavList() {
+  if (!hasSupabaseEnv) return <NavList isSignedIn={false} />
   const user = await getCurrentUser()
   return <NavList isSignedIn={Boolean(user)} />
 }

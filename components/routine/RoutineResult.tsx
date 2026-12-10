@@ -53,8 +53,9 @@ export function RoutineResult({ routine }: { routine: Routine }) {
 
       {routine.tips.length > 0 && (
         <ul className="mt-5 space-y-1 rounded-2xl bg-foreground/5 p-4 text-sm">
-          {routine.tips.map((tip) => (
-            <li key={tip}>💡 {tip}</li>
+          {routine.tips.map((tip, index) => (
+            // 같은 문장의 팁이 두 번 올 수 있어 순서를 함께 키로 쓴다
+            <li key={`${index}-${tip}`}>💡 {tip}</li>
           ))}
         </ul>
       )}

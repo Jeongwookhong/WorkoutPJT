@@ -84,3 +84,43 @@ export function getVideoEmbed(
       return getFacebookEmbed(url)
   }
 }
+
+// 같은 영상인지 비교할 때 쓰는 키. 링크 모양이 달라도 같은 영상이면 같은 키가 나온다
+// 예: youtu.be/ID, youtube.com/watch?v=ID&t=10s, youtube.com/shorts/ID → 'youtube:ID'
+// 인스타그램의 ?igsh= 같은 공유 추적값도 무시한다
+export function getVideoKey(value: string): string | null {
+  const url = parseUrl(value.trim())
+  if (!url || !/^https?:$/.test(url.protocol)) return null
+  const host = url.hostname
+    .toLowerCase()
+    .replace(/^(www|m|mobile|web|music)\./, '')
+  const parts = url.pathname.split('/').filter(Boolean)
+
+  if (host === 'youtu.be' || host.endsWith('youtube.com')) {
+    const embed = getYouTubeEmbed(url)
+    const id = embed?.src.split('/').pop()
+    if (id) return `youtube:${id}`
+  }
+
+  if (host.endsWith('instagram.com')) {
+    const index = parts.findIndex((part) =>
+      ['p', 'reel', 'reels', 'tv'].includes(part),
+    )
+    const code = index >= 0 ? parts[index + 1] : undefined
+    if (code) return `instagram:${code}`
+  }
+
+  if (host.endsWith('facebook.com') || host === 'fb.watch') {
+    // watch?v=ID, /videos/ID, /reel/ID 형태에서 영상 번호를 꺼낸다
+    const index = parts.findIndex(
+      (part) => part === 'videos' || part === 'reel',
+    )
+    const id =
+      url.searchParams.get('v') ?? (index >= 0 ? parts[index + 1] : undefined)
+    if (id && /^\d+$/.test(id)) return `facebook:${id}`
+  }
+
+  // ID를 알 수 없는 링크는 쿼리와 끝의 /를 뺀 주소로 비교한다
+  const v = url.searchParams.get('v')
+  return `${host}/${parts.join('/')}${v ? `?v=${v}` : ''}`
+}

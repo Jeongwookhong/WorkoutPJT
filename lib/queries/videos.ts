@@ -1,7 +1,8 @@
+import { getVideoKey } from '@/lib/embed'
 import { getCurrentUser } from '@/lib/queries/auth'
 import { createClient } from '@/lib/supabase/server'
 import { ROUTINE_CANDIDATE_LIMIT } from '@/lib/routine'
-import { mergeCategories } from '@/lib/videos'
+import { DEFAULT_CATEGORIES, mergeCategories } from '@/lib/videos'
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>
 
@@ -14,6 +15,8 @@ type MyVideosResult =
       videos: Awaited<ReturnType<typeof fetchVideos>>['data'] & object
       total: number
       categories: string[]
+      // 추가한 유형을 못 불러와 기본 유형만 보여주는 경우 true
+      categoriesFailed: boolean
     }
 
 function fetchVideos(
@@ -58,14 +61,13 @@ export async function getMyVideos(
     fetchVideos(supabase, limit, category),
     fetchCategories(supabase),
   ])
-  if (videos.error || !categories) {
-    if (videos.error) {
-      console.error(
-        '영상 목록 조회 실패:',
-        videos.error.code,
-        videos.error.message,
-      )
-    }
+  // 유형 목록은 필터에만 쓰이므로, 실패해도 영상 목록은 보여주고 기본 유형으로 대신한다
+  if (videos.error) {
+    console.error(
+      '영상 목록 조회 실패:',
+      videos.error.code,
+      videos.error.message,
+    )
     return {
       status: 'error',
       email: user.email,
@@ -77,7 +79,8 @@ export async function getMyVideos(
     email: user.email,
     videos: videos.data,
     total: videos.count ?? videos.data.length,
-    categories,
+    categories: categories ?? DEFAULT_CATEGORIES,
+    categoriesFailed: !categories,
   }
 }
 
@@ -110,21 +113,65 @@ export async function categoryExists(
   return categories.includes(name)
 }
 
-// 루틴 후보: 고른 유형의 내 영상 (최근 저장한 순서로 최대 ROUTINE_CANDIDATE_LIMIT개)
+// 루틴 후보: 고른 유형마다 최근 영상을 나눠서 가져온다 (합쳐서 최대 ROUTINE_CANDIDATE_LIMIT개)
+// 한 번에 최신순으로 자르면 영상이 많은 유형이 자리를 다 차지해 다른 유형이 빠질 수 있다
 export async function getRoutineCandidates(
   supabase: SupabaseServerClient,
   categories: string[],
 ) {
-  const { data, error } = await supabase
-    .from('workout_videos')
-    .select('*')
-    .in('category', categories)
-    .order('workout_date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(ROUTINE_CANDIDATE_LIMIT)
-  if (error) {
-    console.error('루틴 후보 조회 실패:', error.code, error.message)
+  const perCategory = Math.max(
+    1,
+    Math.floor(ROUTINE_CANDIDATE_LIMIT / categories.length),
+  )
+  const results = await Promise.all(
+    categories.map((category) =>
+      supabase
+        .from('workout_videos')
+        .select('*')
+        .eq('category', category)
+        .order('workout_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(perCategory),
+    ),
+  )
+
+  const failed = results.find(({ error }) => error)
+  if (failed?.error) {
+    console.error(
+      '루틴 후보 조회 실패:',
+      failed.error.code,
+      failed.error.message,
+    )
     return null
   }
-  return data
+  return results.flatMap(({ data }) => data ?? [])
+}
+
+export type SavedVideoMatch = {
+  id: string
+  title: string | null
+  url: string
+  category: string
+  workout_date: string
+}
+
+// 이 링크와 같은 영상을 이미 저장했는지 찾는다. 없으면 null, 조회 실패면 'error'
+// 링크 모양이 달라도 같은 영상을 찾도록, DB 값이 아니라 getVideoKey로 만든 키를 비교한다
+export async function findMyVideoByUrl(
+  supabase: SupabaseServerClient,
+  url: string,
+): Promise<SavedVideoMatch | null | 'error'> {
+  const key = getVideoKey(url)
+  if (!key) return null
+
+  // 혼자 쓰는 앱이라 저장한 영상 수가 많지 않아, 링크만 가져와 앱에서 비교한다
+  const { data, error } = await supabase
+    .from('workout_videos')
+    .select('id, title, url, category, workout_date')
+    .order('created_at', { ascending: false })
+  if (error) {
+    console.error('중복 영상 조회 실패:', error.code, error.message)
+    return 'error'
+  }
+  return data.find((video) => getVideoKey(video.url) === key) ?? null
 }

@@ -1,7 +1,7 @@
 'use server'
 
 import { buildRoutine } from '@/lib/claude/routine'
-import { hasAnthropicKey } from '@/lib/claude/client'
+import { hasAnthropicKey } from '@/lib/claude/env'
 import { getVideoEmbed } from '@/lib/embed'
 import { getCurrentUser } from '@/lib/queries/auth'
 import { fetchCategories, getRoutineCandidates } from '@/lib/queries/videos'

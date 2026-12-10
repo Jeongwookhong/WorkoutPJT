@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   agentRules: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // 예전 대시보드 주소(즐겨찾기, 홈 화면 바로가기)를 영상보기로 보낸다
+  async redirects() {
+    return [
+      { source: '/dashboard', destination: '/videos', permanent: true },
+      { source: '/dashboard/:path*', destination: '/videos', permanent: true },
+    ]
+  },
   turbopack: {
     rules: {
       '*.css': {
