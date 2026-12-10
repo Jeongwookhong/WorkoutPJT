@@ -1,4 +1,5 @@
 import { DeleteVideoButton } from '@/components/videos/DeleteVideoButton'
+import { EditableVideoDetails } from '@/components/videos/EditableVideoDetails'
 import { VideoPlayer } from '@/components/videos/VideoPlayer'
 import { VideoStatusSelect } from '@/components/videos/VideoStatusSelect'
 import {
@@ -45,20 +46,14 @@ export function VideoList({ videos, currentYear, emptyMessage }: Props) {
                   {video.category}
                 </span>
               </div>
-              <a
-                href={video.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1.5 block truncate font-medium underline-offset-4 hover:underline"
+              <EditableVideoDetails
+                id={video.id}
+                url={video.url}
+                title={video.title}
+                memo={video.memo}
               >
-                {label}
-              </a>
-              {embed && <VideoPlayer embed={embed} label={label} />}
-              {video.memo && (
-                <p className="mt-1 text-sm break-words whitespace-pre-line text-muted">
-                  {video.memo}
-                </p>
-              )}
+                {embed && <VideoPlayer embed={embed} label={label} />}
+              </EditableVideoDetails>
             </div>
             <div className="flex items-start justify-between gap-2 sm:justify-end">
               <VideoStatusSelect

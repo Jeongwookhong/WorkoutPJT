@@ -60,10 +60,13 @@ export async function createRoutine(
   const categories = readCategories(formData)
   const rawNote = formData.get('note')
   const note = typeof rawNote === 'string' ? rawNote.trim() : ''
+  // 체크박스는 체크했을 때만 값이 전송된다
+  const includePractice = formData.get('includePractice') === 'on'
   const fail = (error: string): RoutineFormState => ({
     error,
     categories,
     note,
+    includePractice,
     submissionId: crypto.randomUUID(),
   })
 
@@ -88,12 +91,16 @@ export async function createRoutine(
     return fail('유형을 다시 선택해주세요.')
 
   // RLS 때문에 내 영상만 조회된다
-  const videos = await getRoutineCandidates(supabase, categories)
+  const videos = await getRoutineCandidates(
+    supabase,
+    categories,
+    includePractice,
+  )
   if (!videos)
     return fail('영상 목록을 불러오지 못했습니다. 다시 시도해주세요.')
   if (videos.length === 0)
     return fail(
-      `'${categories.join(', ')}' 유형으로 저장한 영상이 없습니다. 영상추가에서 먼저 등록해주세요.`,
+      `'${categories.join(', ')}' 유형에 '루틴' 단계인 영상이 없습니다. 영상보기에서 익숙한 영상의 단계를 '루틴'으로 바꿔주세요.`,
     )
 
   const result = await buildRoutine(videos, categories, note)
@@ -107,6 +114,7 @@ export async function createRoutine(
     routine,
     categories,
     note,
+    includePractice,
     submissionId: crypto.randomUUID(),
   }
 }

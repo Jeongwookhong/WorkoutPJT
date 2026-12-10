@@ -20,6 +20,7 @@ async function submitRoutine(
       error: NETWORK_ERROR_MESSAGE,
       categories: formData.getAll('category').map(String),
       note: String(formData.get('note') ?? ''),
+      includePractice: formData.get('includePractice') === 'on',
       submissionId: crypto.randomUUID(),
     }
   }
@@ -60,6 +61,22 @@ export function RoutineForm({ categories }: { categories: string[] }) {
             ))}
           </div>
         </fieldset>
+        <label className="flex items-start gap-3 rounded-lg bg-foreground/5 p-3 text-sm">
+          <input
+            type="checkbox"
+            name="includePractice"
+            // 처음에는 켜 두고, 제출한 뒤에는 고른 값을 유지한다
+            defaultChecked={state.includePractice ?? true}
+            className="mt-0.5 size-4 accent-accent"
+          />
+          <span>
+            <span className="font-medium">연습중 영상 포함</span>
+            <span className="mt-0.5 block text-muted">
+              부위와 상관없이 &apos;연습중&apos; 영상을 기술 연습 구간에
+              넣습니다.
+            </span>
+          </span>
+        </label>
         <label className="block text-sm font-medium">
           요청사항 <span className="font-normal text-muted">(선택)</span>
           <textarea

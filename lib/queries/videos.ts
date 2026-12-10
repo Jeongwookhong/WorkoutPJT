@@ -1,10 +1,23 @@
 import { getVideoKey } from '@/lib/embed'
 import { getCurrentUser } from '@/lib/queries/auth'
 import { createClient } from '@/lib/supabase/server'
-import { ROUTINE_CANDIDATE_LIMIT } from '@/lib/routine'
-import { DEFAULT_CATEGORIES, mergeCategories } from '@/lib/videos'
+import {
+  PRACTICE_CANDIDATE_LIMIT,
+  ROUTINE_CANDIDATE_LIMIT,
+} from '@/lib/routine'
+import {
+  DEFAULT_CATEGORIES,
+  mergeCategories,
+  type VideoStatus,
+} from '@/lib/videos'
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>
+
+// 영상보기 목록의 필터. null이면 거르지 않는다
+export type VideoListFilters = {
+  category: string | null
+  status: VideoStatus | null
+}
 
 type MyVideosResult =
   | { status: 'signed-out' }
@@ -22,10 +35,11 @@ type MyVideosResult =
 function fetchVideos(
   supabase: SupabaseServerClient,
   limit: number,
-  category: string | null,
+  { category, status }: VideoListFilters,
 ) {
   let query = supabase.from('workout_videos').select('*', { count: 'exact' })
   if (category) query = query.eq('category', category)
+  if (status) query = query.eq('status', status)
   return query
     .order('workout_date', { ascending: false })
     .order('created_at', { ascending: false })
@@ -46,10 +60,10 @@ export async function fetchCategories(supabase: SupabaseServerClient) {
 }
 
 // 로그인한 사용자와 그 사용자의 영상 목록. 최근 운동 날짜순
-// category가 있으면 그 유형의 영상만 가져온다
+// 필터에 유형이나 단계가 있으면 그 영상만 가져온다
 export async function getMyVideos(
   limit: number,
-  category: string | null,
+  filters: VideoListFilters,
 ): Promise<MyVideosResult> {
   const supabase = await createClient()
   const user = await getCurrentUser(supabase)
@@ -58,7 +72,7 @@ export async function getMyVideos(
   }
 
   const [videos, categories] = await Promise.all([
-    fetchVideos(supabase, limit, category),
+    fetchVideos(supabase, limit, filters),
     fetchCategories(supabase),
   ])
   // 유형 목록은 필터에만 쓰이므로, 실패해도 영상 목록은 보여주고 기본 유형으로 대신한다
@@ -113,26 +127,39 @@ export async function categoryExists(
   return categories.includes(name)
 }
 
-// 루틴 후보: 고른 유형마다 최근 영상을 나눠서 가져온다 (합쳐서 최대 ROUTINE_CANDIDATE_LIMIT개)
-// 한 번에 최신순으로 자르면 영상이 많은 유형이 자리를 다 차지해 다른 유형이 빠질 수 있다
+// 루틴 후보
+// 1. '루틴' 단계 영상: 고른 유형마다 최근 영상을 나눠서 가져온다 (합쳐서 최대 ROUTINE_CANDIDATE_LIMIT개)
+//    한 번에 최신순으로 자르면 영상이 많은 유형이 자리를 다 차지해 다른 유형이 빠질 수 있다
+// 2. '연습중' 영상: includePractice면 유형과 상관없이 최근에 수정한 순으로 가져온다
+// 두 조건은 단계가 달라 같은 영상이 두 번 나오지 않는다
 export async function getRoutineCandidates(
   supabase: SupabaseServerClient,
   categories: string[],
+  includePractice: boolean,
 ) {
   const perCategory = Math.max(
     1,
     Math.floor(ROUTINE_CANDIDATE_LIMIT / categories.length),
   )
+  const routineQueries = categories.map((category) =>
+    supabase
+      .from('workout_videos')
+      .select('*')
+      .eq('status', 'routine')
+      .eq('category', category)
+      .order('workout_date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(perCategory),
+  )
+  const practiceQuery = supabase
+    .from('workout_videos')
+    .select('*')
+    .eq('status', 'practicing')
+    .order('updated_at', { ascending: false })
+    .limit(PRACTICE_CANDIDATE_LIMIT)
+
   const results = await Promise.all(
-    categories.map((category) =>
-      supabase
-        .from('workout_videos')
-        .select('*')
-        .eq('category', category)
-        .order('workout_date', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(perCategory),
-    ),
+    includePractice ? [...routineQueries, practiceQuery] : routineQueries,
   )
 
   const failed = results.find(({ error }) => error)

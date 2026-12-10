@@ -30,7 +30,7 @@ export function VideoStatusSelect({ id, status, label }: Props) {
   return (
     <div>
       <select
-        aria-label={`${label} 상태`}
+        aria-label={`${label} 단계`}
         value={optimisticStatus}
         onChange={(e) => handleChange(e.target.value)}
         disabled={isPending}

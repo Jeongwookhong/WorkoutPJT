@@ -19,6 +19,7 @@ import {
   normalizeCategoryName,
   STATUS_LABELS,
   urlMatchesPlatform,
+  validateVideoDetails,
   VIDEO_LIMITS,
   type VideoFormValues,
 } from '@/lib/videos'
@@ -64,10 +65,8 @@ function validateVideo(values: VideoFormValues) {
   if (url.length > VIDEO_LIMITS.url) return invalid('영상 링크가 너무 깁니다.')
   if (!urlMatchesPlatform(url, platform))
     return invalid(`${PLATFORM_LABELS[platform]} 영상 링크를 입력해주세요.`)
-  if (title.length > VIDEO_LIMITS.title)
-    return invalid(`제목은 ${VIDEO_LIMITS.title}자 이하로 입력해주세요.`)
-  if (memo.length > VIDEO_LIMITS.memo)
-    return invalid(`메모는 ${VIDEO_LIMITS.memo}자 이하로 입력해주세요.`)
+  const detailsError = validateVideoDetails(title, memo)
+  if (detailsError) return invalid(detailsError)
 
   return {
     ok: true as const,
@@ -164,6 +163,30 @@ export async function updateVideoStatus(id: string, status: string) {
     supabase
       .from('workout_videos')
       .update({ status })
+      .eq('id', id)
+      .select('id'),
+  )
+}
+
+// 목록 카드에서 제목과 메모만 수정한다 (링크, 플랫폼은 바꾸지 않는다)
+export async function updateVideoDetails(
+  id: string,
+  rawTitle: string,
+  rawMemo: string,
+) {
+  if (typeof rawTitle !== 'string' || typeof rawMemo !== 'string') {
+    return { error: '입력값을 확인해주세요.' }
+  }
+  const title = rawTitle.trim()
+  const memo = rawMemo.trim()
+  const invalid = validateVideoDetails(title, memo)
+  if (invalid) return { error: invalid }
+
+  // 빈 값은 등록할 때와 같이 null로 저장해 "제목 없음"으로 다룬다
+  return changeOwnVideo(id, '영상 정보를 수정하지 못했습니다.', (supabase) =>
+    supabase
+      .from('workout_videos')
+      .update({ title: title || null, memo: memo || null })
       .eq('id', id)
       .select('id'),
   )

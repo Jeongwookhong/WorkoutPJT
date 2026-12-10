@@ -34,10 +34,20 @@ export function parseCategoryFilter(value: string | string[] | undefined) {
   return name && name.length <= CATEGORY_MAX_LENGTH ? name : null
 }
 
+// 영상의 숙련 단계. 대기(숫자가 작을수록 먼저 할 동작) → 연습중 → 루틴 순서로 넘어간다
+// 순서가 곧 드롭다운의 순서다
 export const STATUS_LABELS: Record<VideoStatus, string> = {
-  to_watch: '볼 예정',
-  in_progress: '진행 중',
-  done: '완료',
+  waiting_1: '대기1',
+  waiting_2: '대기2',
+  waiting_3: '대기3',
+  practicing: '연습중',
+  routine: '루틴',
+}
+
+// 주소의 ?status= 값. 없거나 모르는 값이면 전체 보기(null)
+export function parseStatusFilter(value: string | string[] | undefined) {
+  const status = Array.isArray(value) ? value[0] : value
+  return isOneOf(status, STATUS_LABELS) ? status : null
 }
 
 export const VIDEO_LIMITS = { url: 2048, title: 200, memo: 2000 } as const
@@ -69,6 +79,15 @@ export type VideoFormValues = Record<
   'workoutDate' | 'url' | 'platform' | 'category' | 'title' | 'memo',
   string
 >
+
+// 목록 카드에서 제목, 메모를 수정할 때의 검증. 서버와 브라우저가 같은 규칙을 쓴다
+export function validateVideoDetails(title: string, memo: string) {
+  if (title.length > VIDEO_LIMITS.title)
+    return `제목은 ${VIDEO_LIMITS.title}자 이하로 입력해주세요.`
+  if (memo.length > VIDEO_LIMITS.memo)
+    return `메모는 ${VIDEO_LIMITS.memo}자 이하로 입력해주세요.`
+  return null
+}
 
 // 서버와 브라우저(네트워크 오류 시) 양쪽에서 같은 방식으로 읽는다
 export function readVideoFormValues(formData: FormData): VideoFormValues {

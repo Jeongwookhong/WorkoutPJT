@@ -34,4 +34,6 @@ export type RoutineFormState = {
   routine?: Routine
   categories?: string[]
   note?: string
+  // '연습중' 영상을 부위와 상관없이 함께 넣을지
+  includePractice?: boolean
 }

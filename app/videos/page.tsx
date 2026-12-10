@@ -2,7 +2,11 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { VideoListContent } from '@/components/videos/VideoListContent'
 import { VideoListSkeleton } from '@/components/videos/VideoListSkeleton'
-import { parseCategoryFilter, parseVideoLimit } from '@/lib/videos'
+import {
+  parseCategoryFilter,
+  parseStatusFilter,
+  parseVideoLimit,
+} from '@/lib/videos'
 
 export const metadata: Metadata = { title: '영상보기 | WorkoutPJT' }
 
@@ -10,11 +14,14 @@ export const metadata: Metadata = { title: '영상보기 | WorkoutPJT' }
 async function VideoListData({
   searchParams,
 }: Pick<PageProps<'/videos'>, 'searchParams'>) {
-  const { limit, category } = await searchParams
+  const { limit, category, status } = await searchParams
   return (
     <VideoListContent
       limit={parseVideoLimit(limit)}
-      category={parseCategoryFilter(category)}
+      filters={{
+        category: parseCategoryFilter(category),
+        status: parseStatusFilter(status),
+      }}
     />
   )
 }

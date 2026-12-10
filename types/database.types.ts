@@ -72,7 +72,12 @@ export type Database = {
     Functions: { [_ in never]: never }
     Enums: {
       video_platform: 'youtube' | 'facebook' | 'instagram'
-      video_status: 'to_watch' | 'in_progress' | 'done'
+      video_status:
+        | 'waiting_1'
+        | 'waiting_2'
+        | 'waiting_3'
+        | 'practicing'
+        | 'routine'
     }
     CompositeTypes: { [_ in never]: never }
   }
