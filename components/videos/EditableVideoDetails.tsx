@@ -5,7 +5,11 @@ import { flushSync } from 'react-dom'
 import { fieldClass } from '@/components/ui/styles'
 import { updateVideoDetails } from '@/lib/actions/videos'
 import { NETWORK_ERROR_MESSAGE } from '@/lib/network-error'
-import { validateVideoDetails, VIDEO_LIMITS } from '@/lib/videos'
+import {
+  validateEditedUrl,
+  validateVideoDetails,
+  VIDEO_LIMITS,
+} from '@/lib/videos'
 
 const buttonClass =
   'rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60'
@@ -19,7 +23,7 @@ type Props = {
   children?: ReactNode
 }
 
-// 목록 카드의 제목과 메모. "수정"을 누르면 그 자리에서 바로 고칠 수 있다
+// 목록 카드의 제목과 메모. "수정"을 누르면 그 자리에서 링크, 제목, 메모를 고칠 수 있다
 export function EditableVideoDetails({
   id,
   url,
@@ -42,9 +46,17 @@ export function EditableVideoDetails({
   }
 
   function handleSubmit(formData: FormData) {
-    const nextTitle = String(formData.get('title') ?? '').trim()
-    const nextMemo = String(formData.get('memo') ?? '').trim()
-    const invalid = validateVideoDetails(nextTitle, nextMemo)
+    const next = {
+      url: String(formData.get('url') ?? '').trim(),
+      title: String(formData.get('title') ?? '').trim(),
+      memo: String(formData.get('memo') ?? '').trim(),
+    }
+    // 서버에 보내기 전에 같은 규칙으로 먼저 확인해 바로 안내한다
+    const checked = validateEditedUrl(next.url)
+    const invalid =
+      'error' in checked
+        ? checked.error
+        : validateVideoDetails(next.title, next.memo)
     if (invalid) {
       setError(invalid)
       return
@@ -54,7 +66,7 @@ export function EditableVideoDetails({
     startTransition(async () => {
       let message: string | undefined
       try {
-        message = (await updateVideoDetails(id, nextTitle, nextMemo)).error
+        message = (await updateVideoDetails(id, next)).error
       } catch {
         message = NETWORK_ERROR_MESSAGE
       }
@@ -88,6 +100,22 @@ export function EditableVideoDetails({
               placeholder="영상 제목"
               className={fieldClass}
             />
+          </label>
+          <label className="block text-sm font-medium">
+            영상 링크
+            <input
+              name="url"
+              type="url"
+              inputMode="url"
+              required
+              defaultValue={url}
+              maxLength={VIDEO_LIMITS.url}
+              placeholder="https://"
+              className={fieldClass}
+            />
+            <span className="mt-1 block text-xs font-normal text-muted">
+              플랫폼은 링크에 맞춰 자동으로 바뀝니다.
+            </span>
           </label>
           <label className="block text-sm font-medium">
             메모
@@ -142,7 +170,7 @@ export function EditableVideoDetails({
         <button
           ref={editButtonRef}
           type="button"
-          aria-label={`${label} 제목, 메모 수정`}
+          aria-label={`${label} 링크, 제목, 메모 수정`}
           onClick={() => showEditor(true)}
           className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
         >

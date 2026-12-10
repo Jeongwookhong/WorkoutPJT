@@ -67,6 +67,26 @@ export function urlMatchesPlatform(url: string, platform: VideoPlatform) {
   return PLATFORM_URL_PATTERNS[platform].test(url)
 }
 
+// 링크 주소로 플랫폼을 알아낸다. 지원하지 않는 주소면 null
+export function detectPlatform(url: string): VideoPlatform | null {
+  // Object.keys는 string[]을 돌려주므로, 키가 플랫폼뿐인 객체라 타입을 지정한다
+  const platforms = Object.keys(PLATFORM_URL_PATTERNS) as VideoPlatform[]
+  return platforms.find((platform) => urlMatchesPlatform(url, platform)) ?? null
+}
+
+// 목록 카드에서 링크를 수정할 때의 검증. 성공하면 링크에 맞는 플랫폼을 돌려준다
+export function validateEditedUrl(
+  url: string,
+): { platform: VideoPlatform } | { error: string } {
+  if (!url) return { error: '영상 링크를 입력해주세요.' }
+  if (url.length > VIDEO_LIMITS.url)
+    return { error: '영상 링크가 너무 깁니다.' }
+  const platform = detectPlatform(url)
+  if (!platform)
+    return { error: 'YouTube, Facebook, Instagram 영상 링크를 입력해주세요.' }
+  return { platform }
+}
+
 export function isOneOf<T extends string>(
   value: unknown,
   labels: Record<T, string>,

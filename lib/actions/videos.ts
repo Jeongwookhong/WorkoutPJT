@@ -19,6 +19,7 @@ import {
   normalizeCategoryName,
   STATUS_LABELS,
   urlMatchesPlatform,
+  validateEditedUrl,
   validateVideoDetails,
   VIDEO_LIMITS,
   type VideoFormValues,
@@ -168,25 +169,50 @@ export async function updateVideoStatus(id: string, status: string) {
   )
 }
 
-// 목록 카드에서 제목과 메모만 수정한다 (링크, 플랫폼은 바꾸지 않는다)
+// 목록 카드에서 링크, 제목, 메모를 수정한다
+// 플랫폼은 링크에 맞춰 자동으로 바꾼다 (DB의 링크-플랫폼 일치 제약을 지키기 위해)
 export async function updateVideoDetails(
   id: string,
-  rawTitle: string,
-  rawMemo: string,
-) {
-  if (typeof rawTitle !== 'string' || typeof rawMemo !== 'string') {
+  input: { url: string; title: string; memo: string },
+): Promise<ActionResult> {
+  if (
+    typeof input?.url !== 'string' ||
+    typeof input.title !== 'string' ||
+    typeof input.memo !== 'string'
+  ) {
     return { error: '입력값을 확인해주세요.' }
   }
-  const title = rawTitle.trim()
-  const memo = rawMemo.trim()
+  const url = input.url.trim()
+  const title = input.title.trim()
+  const memo = input.memo.trim()
+
+  const checked = validateEditedUrl(url)
+  if ('error' in checked) return { error: checked.error }
   const invalid = validateVideoDetails(title, memo)
   if (invalid) return { error: invalid }
 
+  const supabase = await getSignedInClient()
+  if (!supabase) return { error: SIGNED_OUT_MESSAGE }
+
+  // 다른 영상과 같은 링크로 바꾸면 중복이 되므로 막는다 (자기 자신은 괜찮다)
+  const saved = await findMyVideoByUrl(supabase, url)
+  if (saved === 'error')
+    return {
+      error: '저장된 영상을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.',
+    }
+  if (saved && saved.id !== id)
+    return { error: `이미 저장된 영상입니다: ${saved.title || saved.url}` }
+
   // 빈 값은 등록할 때와 같이 null로 저장해 "제목 없음"으로 다룬다
-  return changeOwnVideo(id, '영상 정보를 수정하지 못했습니다.', (supabase) =>
-    supabase
+  return changeOwnVideo(id, '영상 정보를 수정하지 못했습니다.', (client) =>
+    client
       .from('workout_videos')
-      .update({ title: title || null, memo: memo || null })
+      .update({
+        url,
+        platform: checked.platform,
+        title: title || null,
+        memo: memo || null,
+      })
       .eq('id', id)
       .select('id'),
   )
