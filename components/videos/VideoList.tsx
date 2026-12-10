@@ -52,7 +52,14 @@ export function VideoList({ videos, currentYear, emptyMessage }: Props) {
                 title={video.title}
                 memo={video.memo}
               >
-                {embed && <VideoPlayer embed={embed} label={label} />}
+                {embed && (
+                  <VideoPlayer
+                    embed={embed}
+                    label={label}
+                    url={video.url}
+                    platform={video.platform}
+                  />
+                )}
               </EditableVideoDetails>
             </div>
             <div className="flex items-start justify-between gap-2 sm:justify-end">

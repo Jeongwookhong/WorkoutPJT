@@ -45,7 +45,12 @@ export function RoutineResult({ routine }: { routine: Routine }) {
             <p className="mt-1 text-sm font-semibold">{step.prescription}</p>
             <p className="mt-1 text-sm text-muted">{step.reason}</p>
             {step.video.embed && (
-              <VideoPlayer embed={step.video.embed} label={step.video.label} />
+              <VideoPlayer
+                embed={step.video.embed}
+                label={step.video.label}
+                url={step.video.url}
+                platform={step.video.platform}
+              />
             )}
           </li>
         ))}
