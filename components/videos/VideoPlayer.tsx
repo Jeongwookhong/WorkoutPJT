@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { quietButtonClass, secondaryButtonClass } from '@/components/ui/styles'
 import type { VideoEmbed } from '@/lib/embed'
 import { PLATFORM_LABELS, type VideoPlatform } from '@/lib/videos'
 
@@ -16,18 +17,18 @@ export function VideoPlayer({ embed, label, url, platform }: Props) {
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="mt-2">
+    <div className="mt-3">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="rounded-lg border border-foreground/20 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-accent"
+        className={secondaryButtonClass}
       >
-        {open ? '닫기' : '▶ 앱에서 보기'}
+        {open ? '영상 닫기' : '▶ 앱에서 보기'}
       </button>
       {open && (
         <div
-          className={`mt-3 overflow-hidden rounded-xl bg-foreground/5 ${
+          className={`mt-3 overflow-hidden rounded-md bg-header ${
             embed.vertical ? 'aspect-[9/16] max-w-xs' : 'aspect-video w-full'
           }`}
         >
@@ -48,7 +49,7 @@ export function VideoPlayer({ embed, label, url, platform }: Props) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-block rounded-lg px-3 py-1.5 text-sm font-medium text-accent transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent"
+          className={`${quietButtonClass} mt-1 -ml-3 text-accent hover:text-accent`}
         >
           재생이 안 되면 ↗ {PLATFORM_LABELS[platform]}에서 열기
         </a>

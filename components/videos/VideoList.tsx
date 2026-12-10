@@ -18,34 +18,38 @@ type Props = {
 export function VideoList({ videos, currentYear, emptyMessage }: Props) {
   if (videos.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-foreground/20 p-8 text-center text-muted">
+      <p className="rounded-lg border-2 border-dashed border-border p-8 text-center text-muted">
         {emptyMessage}
       </p>
     )
   }
 
   return (
-    <ul className="divide-y divide-foreground/10 rounded-2xl border border-foreground/10">
+    <ul className="divide-y divide-border overflow-hidden rounded-lg bg-surface">
       {videos.map((video) => {
         const label = video.title || video.url
         const embed = getVideoEmbed(video.url, video.platform)
         return (
           <li
             key={video.id}
-            className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5"
+            // 연습중인 영상은 왼쪽 노란 띠로 표시해 스크롤하면서도 눈에 띄게 한다
+            className={`border-l-[6px] p-4 sm:p-5 ${
+              video.status === 'practicing'
+                ? 'border-practice'
+                : 'border-transparent'
+            }`}
           >
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <time dateTime={video.workout_date} className="text-muted">
-                  {formatWorkoutDate(video.workout_date, currentYear)}
-                </time>
-                <span className="rounded-full bg-foreground/5 px-2 py-0.5">
-                  {PLATFORM_LABELS[video.platform]}
-                </span>
-                <span className="rounded-full bg-accent/10 px-2 py-0.5 text-accent">
-                  {video.category}
-                </span>
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              <VideoStatusSelect
+                id={video.id}
+                status={video.status}
+                label={label}
+              />
+              <span className="truncate text-sm font-semibold">
+                {video.category}
+              </span>
+            </div>
+            <div className="min-w-0">
               <EditableVideoDetails
                 id={video.id}
                 url={video.url}
@@ -62,12 +66,13 @@ export function VideoList({ videos, currentYear, emptyMessage }: Props) {
                 )}
               </EditableVideoDetails>
             </div>
-            <div className="flex items-start justify-between gap-2 sm:justify-end">
-              <VideoStatusSelect
-                id={video.id}
-                status={video.status}
-                label={label}
-              />
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="flex flex-wrap gap-x-3 text-xs text-muted">
+                <time dateTime={video.workout_date}>
+                  {formatWorkoutDate(video.workout_date, currentYear)}
+                </time>
+                <span>{PLATFORM_LABELS[video.platform]}</span>
+              </p>
               <DeleteVideoButton id={video.id} label={label} />
             </div>
           </li>

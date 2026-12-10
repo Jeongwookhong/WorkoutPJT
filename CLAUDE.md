@@ -48,6 +48,10 @@ npx supabase gen types typescript --local > types/database.types.ts
 - `middleware.ts`는 지원 중단되어 `proxy.ts`를 쓴다. `middleware.ts`를 함께 두면 빌드가 실패한다. proxy는 Node.js 런타임에서 실행되며 `runtime` 설정을 넣으면 오류가 난다.
 - `next.config.ts`의 `agentRules: false`는 `next dev`가 `AGENTS.md`를 자동 생성하지 않게 한다.
 
+### 디자인 (플레이트 랙)
+
+색 토큰은 `app/globals.css`의 `:root`(라이트)와 다크 모드 블록에 있다. 원판 색이 숙련 단계를 뜻한다: `plate`(회색, 대기), `practice`(노랑, 연습중), `accent`(파랑, 루틴과 주요 버튼). 단계 그림은 `components/ui/StagePlates.tsx`, 버튼·입력칸·페이지 제목 클래스는 `components/ui/styles.ts`에 모여 있다. 글꼴은 제목 Black Han Sans(`font-display`), 본문 IBM Plex Sans KR. 홈(`/`)은 로그인 시 연습중 영상 목록, 비로그인 시 소개 화면이다.
+
 ### Tailwind 4
 
 CSS 처리는 PostCSS가 아니라 `next.config.ts`의 `@tailwindcss/turbopack` 로더가 한다. 테마 토큰은 `tailwind.config.ts`가 아니라 `app/globals.css`의 `@theme`에 정의한다.

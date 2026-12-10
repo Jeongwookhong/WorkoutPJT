@@ -2,7 +2,12 @@
 
 import { useRef, useState, useTransition, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { fieldClass } from '@/components/ui/styles'
+import {
+  fieldClass,
+  primaryButtonClass,
+  quietButtonClass,
+  secondaryButtonClass,
+} from '@/components/ui/styles'
 import { updateVideoDetails } from '@/lib/actions/videos'
 import { NETWORK_ERROR_MESSAGE } from '@/lib/network-error'
 import {
@@ -11,15 +16,12 @@ import {
   VIDEO_LIMITS,
 } from '@/lib/videos'
 
-const buttonClass =
-  'rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60'
-
 type Props = {
   id: string
   url: string
   title: string | null
   memo: string | null
-  // 제목과 메모 사이에 보여줄 영상 플레이어 (수정 중에도 그대로 보여준다)
+  // 메모 아래에 보여줄 영상 플레이어 (수정 중에도 그대로 보여준다)
   children?: ReactNode
 }
 
@@ -137,7 +139,7 @@ export function EditableVideoDetails({
             <button
               type="submit"
               disabled={isPending}
-              className={`${buttonClass} bg-accent text-background hover:opacity-90`}
+              className={primaryButtonClass}
             >
               {isPending ? '저장 중…' : '저장'}
             </button>
@@ -145,7 +147,7 @@ export function EditableVideoDetails({
               type="button"
               onClick={() => showEditor(false)}
               disabled={isPending}
-              className={`${buttonClass} hover:bg-foreground/5`}
+              className={secondaryButtonClass}
             >
               취소
             </button>
@@ -158,12 +160,13 @@ export function EditableVideoDetails({
 
   return (
     <>
-      <div className="mt-1.5 flex items-center gap-1">
+      <div className="mt-2 flex items-start gap-1">
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-w-0 flex-1 truncate font-medium underline-offset-4 hover:underline"
+          // 제목이 길면 두 줄까지 보여주고 자른다 (링크 주소처럼 띄어쓰기 없는 글자도 줄바꿈)
+          className="line-clamp-2 min-w-0 flex-1 pt-2 text-lg leading-snug font-semibold break-all underline-offset-4 hover:underline"
         >
           {label}
         </a>
@@ -172,17 +175,17 @@ export function EditableVideoDetails({
           type="button"
           aria-label={`${label} 링크, 제목, 메모 수정`}
           onClick={() => showEditor(true)}
-          className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+          className={`${quietButtonClass} -mr-2 shrink-0`}
         >
           수정
         </button>
       </div>
-      {children}
       {memo && (
-        <p className="mt-1 text-sm break-words whitespace-pre-line text-muted">
+        <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-line text-muted">
           {memo}
         </p>
       )}
+      {children}
     </>
   )
 }

@@ -1,5 +1,6 @@
 import { getVideoKey } from '@/lib/embed'
 import { getCurrentUser } from '@/lib/queries/auth'
+import { hasSupabaseEnv } from '@/lib/supabase/env'
 import { createClient } from '@/lib/supabase/server'
 import {
   PRACTICE_CANDIDATE_LIMIT,
@@ -96,6 +97,42 @@ export async function getMyVideos(
     categories: categories ?? DEFAULT_CATEGORIES,
     categoriesFailed: !categories,
   }
+}
+
+// 홈에 보여줄 '연습중' 영상 최대 개수
+const HOME_PRACTICE_LIMIT = 20
+
+type HomeResult =
+  | { status: 'signed-out' }
+  | { status: 'error' }
+  | {
+      status: 'ok'
+      practicing: Awaited<ReturnType<typeof fetchPracticing>>['data'] & object
+    }
+
+function fetchPracticing(supabase: SupabaseServerClient) {
+  return supabase
+    .from('workout_videos')
+    .select('*')
+    .eq('status', 'practicing')
+    .order('updated_at', { ascending: false })
+    .limit(HOME_PRACTICE_LIMIT)
+}
+
+// 홈 화면: 로그인했으면 지금 연습중인 영상 (최근에 수정한 순)
+// Supabase 설정이 없는 로컬 환경에서는 로그인 전 화면을 보여준다
+export async function getHomeData(): Promise<HomeResult> {
+  if (!hasSupabaseEnv) return { status: 'signed-out' }
+  const supabase = await createClient()
+  const user = await getCurrentUser(supabase)
+  if (!user) return { status: 'signed-out' }
+
+  const { data, error } = await fetchPracticing(supabase)
+  if (error) {
+    console.error('연습중 영상 조회 실패:', error.code, error.message)
+    return { status: 'error' }
+  }
+  return { status: 'ok', practicing: data }
 }
 
 type CategoryPageResult =

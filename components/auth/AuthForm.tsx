@@ -4,7 +4,11 @@ import Link from 'next/link'
 import { Suspense, useActionState } from 'react'
 import { signIn, signUp } from '@/lib/actions/auth'
 import type { AuthFormState } from '@/types'
-import { fieldClass } from '@/components/ui/styles'
+import {
+  fieldClass,
+  pageTitleClass,
+  primaryButtonClass,
+} from '@/components/ui/styles'
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { OAuthErrorMessage } from '@/components/auth/OAuthErrorMessage'
 
@@ -39,7 +43,7 @@ export function AuthForm({ mode }: { mode: keyof typeof modes }) {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="text-3xl font-bold tracking-tight">{config.title}</h1>
+      <h1 className={pageTitleClass}>{config.title}</h1>
       {/* 주소의 쿼리 값은 요청 시점에만 알 수 있으므로 Suspense로 감싼다 */}
       <Suspense>
         <OAuthErrorMessage />
@@ -48,9 +52,9 @@ export function AuthForm({ mode }: { mode: keyof typeof modes }) {
         <GoogleSignInButton />
       </div>
       <div className="mt-6 flex items-center gap-3 text-sm text-muted">
-        <span className="h-px flex-1 bg-foreground/15" />
+        <span className="h-px flex-1 bg-border" />
         또는 이메일로 {config.title}
-        <span className="h-px flex-1 bg-foreground/15" />
+        <span className="h-px flex-1 bg-border" />
       </div>
       <form action={formAction} className="mt-6 space-y-5">
         <label className="block text-sm font-medium">
@@ -93,7 +97,7 @@ export function AuthForm({ mode }: { mode: keyof typeof modes }) {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+          className={`${primaryButtonClass} w-full text-base`}
         >
           {isPending ? '처리 중…' : config.title}
         </button>

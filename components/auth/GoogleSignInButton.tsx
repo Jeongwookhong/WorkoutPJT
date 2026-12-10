@@ -1,5 +1,6 @@
 'use client'
 
+import { secondaryButtonClass } from '@/components/ui/styles'
 import { useFormStatus } from 'react-dom'
 import { signInWithGoogle } from '@/lib/actions/auth'
 
@@ -10,7 +11,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="flex w-full items-center justify-center gap-3 rounded-lg border border-foreground/20 bg-background px-4 py-3 font-semibold transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+      className={`${secondaryButtonClass} w-full gap-3 text-base`}
     >
       <GoogleLogo />
       {pending ? 'Google로 이동 중…' : 'Google로 계속하기'}

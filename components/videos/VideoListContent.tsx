@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { AccountBar } from '@/components/videos/AccountBar'
+import { secondaryButtonClass } from '@/components/ui/styles'
 import { VideoFilters } from '@/components/videos/VideoFilters'
 import { VideoList } from '@/components/videos/VideoList'
 import { getMyVideos, type VideoListFilters } from '@/lib/queries/videos'
@@ -16,10 +17,10 @@ function moreHref(limit: number, { category, status }: VideoListFilters) {
   return `/videos?${params}`
 }
 
-// 목록 제목. 예: '하체 · 연습중', '대기1', '내 영상'
+// 목록 제목. 예: '하체 연습중', '대기1', '내 영상'
 function listTitle({ category, status }: VideoListFilters) {
   const parts = [category, status && STATUS_LABELS[status]].filter(Boolean)
-  return parts.length > 0 ? parts.join(' · ') : '내 영상'
+  return parts.length > 0 ? parts.join(' ') : '내 영상'
 }
 
 export async function VideoListContent({ limit, filters }: Props) {
@@ -33,27 +34,25 @@ export async function VideoListContent({ limit, filters }: Props) {
   return (
     <>
       <AccountBar email={result.email} />
-      <section aria-labelledby="video-list-title" className="mt-8">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="video-list-title" className="text-lg font-semibold">
-            {listTitle(filters)}{' '}
-            {result.status === 'ok' && (
-              <span className="text-muted">{result.total}</span>
-            )}
-          </h2>
+      <section aria-labelledby="video-list-title" className="mt-6">
+        {result.status === 'ok' && (
+          <VideoFilters
+            // 주소로 직접 들어온 유형이 목록에 없어도 선택된 상태로 보이게 한다
+            categories={
+              category && !result.categories.includes(category)
+                ? [...result.categories, category]
+                : result.categories
+            }
+            category={category}
+            status={filters.status}
+          />
+        )}
+        <h2 id="video-list-title" className="mt-6 mb-3 font-display text-2xl">
+          {listTitle(filters)}{' '}
           {result.status === 'ok' && (
-            <VideoFilters
-              // 주소로 직접 들어온 유형이 목록에 없어도 선택된 상태로 보이게 한다
-              categories={
-                category && !result.categories.includes(category)
-                  ? [...result.categories, category]
-                  : result.categories
-              }
-              category={category}
-              status={filters.status}
-            />
+            <span className="text-muted">{result.total}</span>
           )}
-        </div>
+        </h2>
         {result.status === 'ok' && result.categoriesFailed && (
           <p role="alert" className="mb-4 text-sm text-danger">
             추가한 유형을 불러오지 못해 필터에는 기본 유형만 보여줍니다.
@@ -79,7 +78,7 @@ export async function VideoListContent({ limit, filters }: Props) {
                 <Link
                   href={moreHref(limit, filters)}
                   scroll={false}
-                  className="inline-block rounded-lg border border-foreground/20 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-accent"
+                  className={secondaryButtonClass}
                 >
                   더 보기 ({result.videos.length} / {result.total})
                 </Link>

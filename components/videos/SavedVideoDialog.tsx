@@ -1,5 +1,9 @@
 'use client'
 
+import {
+  primaryButtonClass,
+  secondaryButtonClass,
+} from '@/components/ui/styles'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { formatWorkoutDate } from '@/lib/videos'
@@ -28,20 +32,20 @@ export function SavedVideoDialog({ video, onClose }: Props) {
         if (e.target === e.currentTarget) dialogRef.current?.close()
       }}
       aria-labelledby="saved-video-title"
-      className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-2xl bg-background p-0 text-foreground backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-lg bg-surface p-0 text-foreground backdrop:bg-black/50"
     >
       {video && (
         <div className="p-6">
-          <h2 id="saved-video-title" className="text-lg font-bold">
+          <h2 id="saved-video-title" className="font-display text-2xl">
             저장된 영상
           </h2>
           <p className="mt-2 text-sm text-muted">
             이 링크는 이미 저장되어 있습니다.
           </p>
-          <div className="mt-4 rounded-xl bg-foreground/5 p-3 text-sm">
+          <div className="mt-4 rounded-md bg-background p-3 text-sm">
             <p className="truncate font-medium">{video.title || video.url}</p>
             <p className="mt-1 text-xs text-muted">
-              {video.category} ·{' '}
+              {video.category},{' '}
               {formatWorkoutDate(
                 video.workout_date,
                 new Date().getUTCFullYear(),
@@ -52,7 +56,7 @@ export function SavedVideoDialog({ video, onClose }: Props) {
           <div className="mt-5 flex gap-2">
             <Link
               href={`/videos?category=${encodeURIComponent(video.category)}`}
-              className="flex-1 rounded-lg border border-foreground/20 px-3 py-2.5 text-center text-sm font-medium transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-accent"
+              className={`${secondaryButtonClass} flex-1`}
             >
               영상보기로 이동
             </Link>
@@ -60,7 +64,7 @@ export function SavedVideoDialog({ video, onClose }: Props) {
               type="button"
               autoFocus
               onClick={() => dialogRef.current?.close()}
-              className="flex-1 rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`${primaryButtonClass} flex-1`}
             >
               확인
             </button>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useActionState } from 'react'
-import { fieldClass } from '@/components/ui/styles'
+import { fieldClass, primaryButtonClass } from '@/components/ui/styles'
 import { RoutineResult } from '@/components/routine/RoutineResult'
 import { createRoutine } from '@/lib/actions/routine'
 import { NETWORK_ERROR_MESSAGE } from '@/lib/network-error'
@@ -36,7 +36,7 @@ export function RoutineForm({ categories }: { categories: string[] }) {
         // 제출 결과가 오면 다시 그려 고른 유형과 요청사항을 그대로 채운다
         key={state.submissionId}
         action={formAction}
-        className="space-y-5 rounded-2xl border border-foreground/10 p-5 sm:p-6"
+        className="space-y-6 rounded-lg bg-surface p-5 sm:p-6"
       >
         <fieldset>
           <legend className="text-sm font-medium">
@@ -54,7 +54,7 @@ export function RoutineForm({ categories }: { categories: string[] }) {
                   className="peer sr-only"
                 />
                 {/* 체크박스 대신 눌러서 켜고 끄는 칩 모양으로 보여준다 */}
-                <span className="block rounded-full border border-foreground/20 px-4 py-2 text-sm transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:font-semibold peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                <span className="flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium transition-colors peer-checked:border-foreground peer-checked:bg-foreground peer-checked:font-semibold peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                   {name}
                 </span>
               </label>
@@ -96,7 +96,7 @@ export function RoutineForm({ categories }: { categories: string[] }) {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 sm:w-auto"
+          className={`${primaryButtonClass} w-full text-base sm:w-auto`}
         >
           {isPending ? '루틴 짜는 중… (10~30초)' : '루틴 만들기'}
         </button>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useActionState, useEffect, useRef } from 'react'
-import { fieldClass } from '@/components/ui/styles'
+import { fieldClass, primaryButtonClass } from '@/components/ui/styles'
 import { CategoryField } from '@/components/videos/CategoryField'
 import { VideoUrlField } from '@/components/videos/VideoUrlField'
 import { createVideo } from '@/lib/actions/videos'
@@ -54,9 +54,9 @@ export function VideoForm({ categories }: { categories: string[] }) {
     <form
       key={state.submissionId}
       action={formAction}
-      className="space-y-4 rounded-2xl border border-foreground/10 p-5 sm:p-6"
+      className="space-y-5 rounded-lg bg-surface p-5 sm:p-6"
     >
-      <h2 className="text-lg font-semibold">새 영상 등록</h2>
+      <h2 className="font-display text-2xl">새 영상 등록</h2>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block text-sm font-medium">
           날짜
@@ -129,7 +129,7 @@ export function VideoForm({ categories }: { categories: string[] }) {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 sm:w-auto"
+        className={`${primaryButtonClass} w-full text-base sm:w-auto`}
       >
         {isPending ? '저장 중…' : '등록하기'}
       </button>

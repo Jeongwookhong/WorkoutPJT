@@ -1,5 +1,6 @@
 'use client'
 
+import { primaryButtonClass } from '@/components/ui/styles'
 import { useEffect } from 'react'
 
 type Props = { error: unknown; retry: () => void }
@@ -11,7 +12,10 @@ export function VideoPageError({ error, retry }: Props) {
   }, [error])
 
   return (
-    <div role="alert" className="mt-8 rounded-2xl border border-danger/30 p-6">
+    <div
+      role="alert"
+      className="mt-8 rounded-lg border-l-[6px] border-danger bg-surface p-6"
+    >
       <h2 className="text-lg font-semibold">문제가 발생했습니다</h2>
       <p className="mt-2 text-sm text-muted">
         인터넷 연결을 확인하고 다시 시도해주세요.
@@ -19,7 +23,7 @@ export function VideoPageError({ error, retry }: Props) {
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-4 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={`${primaryButtonClass} mt-4`}
       >
         다시 시도
       </button>

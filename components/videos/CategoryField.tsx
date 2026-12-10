@@ -1,7 +1,11 @@
 'use client'
 
 import { useRef, useState, useTransition } from 'react'
-import { fieldClass } from '@/components/ui/styles'
+import {
+  fieldClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from '@/components/ui/styles'
 import { addCategory } from '@/lib/actions/videos'
 import { NETWORK_ERROR_MESSAGE } from '@/lib/network-error'
 import { CATEGORY_MAX_LENGTH } from '@/lib/videos'
@@ -108,14 +112,14 @@ export function CategoryField({ categories, defaultValue = '' }: Props) {
               type="button"
               onClick={handleAdd}
               disabled={isPending || !draft.trim()}
-              className="shrink-0 rounded-lg bg-accent px-3 font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+              className={`${primaryButtonClass} mt-2 shrink-0 px-3`}
             >
               {isPending ? '추가 중…' : '추가'}
             </button>
             <button
               type="button"
               onClick={closeAdding}
-              className="shrink-0 rounded-lg border border-foreground/20 px-3 transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-accent"
+              className={`${secondaryButtonClass} mt-2 shrink-0 px-3`}
             >
               취소
             </button>

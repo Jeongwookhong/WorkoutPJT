@@ -6,7 +6,7 @@ import { deleteVideo } from '@/lib/actions/videos'
 import { NETWORK_ERROR_MESSAGE } from '@/lib/network-error'
 
 const buttonClass =
-  'rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60'
+  'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60'
 
 type Props = { id: string; label: string }
 
@@ -50,7 +50,7 @@ export function DeleteVideoButton({ id, label }: Props) {
             type="button"
             onClick={handleDelete}
             disabled={isPending}
-            className={`${buttonClass} bg-danger text-background`}
+            className={`${buttonClass} bg-danger text-surface`}
           >
             {isPending ? '삭제 중…' : '삭제 확인'}
           </button>
