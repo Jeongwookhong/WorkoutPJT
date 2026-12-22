@@ -12,6 +12,25 @@ const nextConfig: NextConfig = {
       { source: '/dashboard/:path*', destination: '/videos', permanent: true },
     ]
   },
+  // 서비스 워커는 브라우저가 오래 저장해 두면 고친 내용이 늦게 반영되므로 항상 새로 받게 한다
+  async headers() {
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          {
+            key: 'Content-Type',
+            value: 'application/javascript; charset=utf-8',
+          },
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+    ]
+  },
   turbopack: {
     rules: {
       '*.css': {
