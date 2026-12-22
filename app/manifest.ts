@@ -29,5 +29,13 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: HEADER_COLOR,
     theme_color: HEADER_COLOR,
     icons,
+    // 안드로이드에서 유튜브·인스타그램·페이스북 영상을 '공유'할 때 목록에 이 앱이 나오게 한다.
+    // 고르면 영상추가 화면이 링크가 채워진 채로 열린다 (lib/share.ts에서 읽음).
+    // 앱을 홈 화면에 설치한 뒤에만 동작하고, 아이폰은 지원하지 않는다
+    share_target: {
+      action: '/videos/new',
+      method: 'GET',
+      params: { title: 'title', text: 'text', url: 'url' },
+    },
   }
 }

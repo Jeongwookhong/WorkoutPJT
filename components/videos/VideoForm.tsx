@@ -38,10 +38,20 @@ async function submitVideo(
   }
 }
 
-export function VideoForm({ categories }: { categories: string[] }) {
+type Props = {
+  categories: string[]
+  // 다른 앱에서 공유받은 값 (처음 화면에만 채운다)
+  initialValues?: Partial<VideoFormValues>
+}
+
+export function VideoForm({ categories, initialValues }: Props) {
   const [state, formAction, isPending] = useActionState(submitVideo, {})
   const dateRef = useRef<HTMLInputElement>(null)
-  const values: Partial<VideoFormValues> = state.values ?? {}
+  // 한 번이라도 제출했으면 공유받은 값은 쓰지 않는다.
+  // 등록에 성공한 뒤 빈 폼에 같은 링크가 다시 채워지지 않게 하기 위해서다
+  const values: Partial<VideoFormValues> = state.submissionId
+    ? (state.values ?? {})
+    : (initialValues ?? {})
 
   // 날짜 기본값은 브라우저의 시간대를 따라야 하므로 화면이 뜬 뒤 채운다
   useEffect(() => {

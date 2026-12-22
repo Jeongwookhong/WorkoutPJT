@@ -2,14 +2,20 @@ import { redirect } from 'next/navigation'
 import { AccountBar } from '@/components/videos/AccountBar'
 import { VideoForm } from '@/components/videos/VideoForm'
 import { getCategoryPageData } from '@/lib/queries/videos'
+import { readSharedVideo, type SharedParams } from '@/lib/share'
 import { DEFAULT_CATEGORIES } from '@/lib/videos'
 
-export async function NewVideoContent() {
+type Props = { searchParams: Promise<Partial<SharedParams>> }
+
+export async function NewVideoContent({ searchParams }: Props) {
   // proxy가 먼저 막지만, proxy를 거치지 않는 경우에도 안전하도록 다시 확인한다
   const result = await getCategoryPageData()
   if (result.status === 'signed-out') {
     redirect('/sign-in')
   }
+  // 다른 앱에서 공유해 들어왔으면 링크·플랫폼·제목을 미리 채운다
+  const { title, text, url } = await searchParams
+  const shared = readSharedVideo({ title, text, url })
 
   return (
     <>
@@ -20,7 +26,10 @@ export async function NewVideoContent() {
         </p>
       )}
       <div className="mt-8">
-        <VideoForm categories={result.categories ?? DEFAULT_CATEGORIES} />
+        <VideoForm
+          categories={result.categories ?? DEFAULT_CATEGORIES}
+          initialValues={shared}
+        />
       </div>
     </>
   )
